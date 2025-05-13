@@ -8,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Settings } from 'src/configuration/consts';
 import dayjs from 'dayjs';
-import { User } from '@prisma/client';
+// import { User } from '@prisma/client';
 
 @Injectable()
 export class CommonService {
@@ -33,98 +33,98 @@ export class CommonService {
     return otp.toString();
   }
 
-  async saveOTP(OTP: string, contact: string): Promise<boolean> {
-    try {
-      const userOTPExists = await this.prisma.userOTP.findUnique({
-        where: {
-          contact: contact
-        }
-      })
-      if (userOTPExists) {
-        await this.prisma.userOTP.update({
-          where: {
-            contact: contact
-          },
-          data: {
-            OTP
-          }
-        })
-      } else {
-        await this.prisma.userOTP.create({
-          data: {
-            contact: contact,
-            OTP
-          }
-        })
-      }
-      return true
-    }
-    catch (e) {
-      return false
-    }
-  }
+  // async saveOTP(OTP: string, contact: string): Promise<boolean> {
+  //   try {
+  //     const userOTPExists = await this.prisma.userOTP.findUnique({
+  //       where: {
+  //         contact: contact
+  //       }
+  //     })
+  //     if (userOTPExists) {
+  //       await this.prisma.userOTP.update({
+  //         where: {
+  //           contact: contact
+  //         },
+  //         data: {
+  //           OTP
+  //         }
+  //       })
+  //     } else {
+  //       await this.prisma.userOTP.create({
+  //         data: {
+  //           contact: contact,
+  //           OTP
+  //         }
+  //       })
+  //     }
+  //     return true
+  //   }
+  //   catch (e) {
+  //     return false
+  //   }
+  // }
 
-  async sendEmailOTP(mailAddress: string, subject: string = "OTP") {
-    const OTP = await this.createOTP()
-    const email = otpMailTemplate(OTP)
-    const saveOTP = await this.saveOTP(OTP, mailAddress)
-    if (!saveOTP) return false
-    return await this.sendEmail(email, mailAddress, subject)
-  }
+  // async sendEmailOTP(mailAddress: string, subject: string = "OTP") {
+  //   const OTP = await this.createOTP()
+  //   const email = otpMailTemplate(OTP)
+  //   const saveOTP = await this.saveOTP(OTP, mailAddress)
+  //   if (!saveOTP) return false
+  //   return await this.sendEmail(email, mailAddress, subject)
+  // }
 
-  async isContactOTPVerified(contact: string, OTP: string): Promise<{ success: boolean, message: string, messageBn?: string }> {
-    try {
-      const userOTPExists = await this.prisma.userOTP.findUnique({
-        where: {
-          contact: contact
-        }
-      })
-      if (!userOTPExists) return { success: false, message: "Contact does not exist", messageBn: "কন্ট্রাক্ট এন্টিটি পাওয়া যাচ্ছে না" }
+  // async isContactOTPVerified(contact: string, OTP: string): Promise<{ success: boolean, message: string, messageBn?: string }> {
+  //   try {
+  //     const userOTPExists = await this.prisma.userOTP.findUnique({
+  //       where: {
+  //         contact: contact
+  //       }
+  //     })
+  //     if (!userOTPExists) return { success: false, message: "Contact does not exist", messageBn: "কন্ট্রাক্ট এন্টিটি পাওয়া যাচ্ছে না" }
 
-      const matchedOTP = userOTPExists.OTP == OTP;
-      if (!matchedOTP) return { success: false, message: "OTP doesn't not match", messageBn: "ভুল OTP প্রদান করা হয়েছে!" }
+  //     const matchedOTP = userOTPExists.OTP == OTP;
+  //     if (!matchedOTP) return { success: false, message: "OTP doesn't not match", messageBn: "ভুল OTP প্রদান করা হয়েছে!" }
 
-      const isDateExpired = await this.isDateExpired(userOTPExists.updatedAt);
-      if (isDateExpired) return { success: false, message: "OTP expired", messageBn: "OTP এর মেয়াদ শেষ!" }
+  //     const isDateExpired = await this.isDateExpired(userOTPExists.updatedAt);
+  //     if (isDateExpired) return { success: false, message: "OTP expired", messageBn: "OTP এর মেয়াদ শেষ!" }
 
-      // await this.prisma.userOTP.delete({
-      //   where: {
-      //     id: userOTPExists.id
-      //   }
-      // })
-      // this.removeExpiredOTP()
+  //     // await this.prisma.userOTP.delete({
+  //     //   where: {
+  //     //     id: userOTPExists.id
+  //     //   }
+  //     // })
+  //     // this.removeExpiredOTP()
 
-      return { success: true, message: "OTP matched", messageBn: "OTP সঠিক!" }
-    } catch (error) {
-      return { success: false, message: error }
-    }
-  }
+  //     return { success: true, message: "OTP matched", messageBn: "OTP সঠিক!" }
+  //   } catch (error) {
+  //     return { success: false, message: error }
+  //   }
+  // }
 
-  async removeExpiredOTP() {
-    try {
-      const dateTime = await this.toMongoDBTimeStamp(new Date(await this.changeDateTime(new Date(), '-')))
-      console.log(dateTime)
-      let fetchResult = await this.prisma.userOTP.findMany({
-        where: {
-          updatedAt: {
-            lt: dateTime.toString()
-          }
-        }
-      })
-      let ids = fetchResult.map((phoneOTP) => phoneOTP.id)
-      let deleteResult = await this.prisma.userOTP.deleteMany({
-        where: {
-          id: {
-            in: ids
-          }
-        }
-      });
-      return ids;
-    } catch (error) {
-      console.error(error)
-      return [];
-    }
-  }
+  // async removeExpiredOTP() {
+  //   try {
+  //     const dateTime = await this.toMongoDBTimeStamp(new Date(await this.changeDateTime(new Date(), '-')))
+  //     console.log(dateTime)
+  //     let fetchResult = await this.prisma.userOTP.findMany({
+  //       where: {
+  //         updatedAt: {
+  //           lt: dateTime.toString()
+  //         }
+  //       }
+  //     })
+  //     let ids = fetchResult.map((phoneOTP) => phoneOTP.id)
+  //     let deleteResult = await this.prisma.userOTP.deleteMany({
+  //       where: {
+  //         id: {
+  //           in: ids
+  //         }
+  //       }
+  //     });
+  //     return ids;
+  //   } catch (error) {
+  //     console.error(error)
+  //     return [];
+  //   }
+  // }
 
   async isDateExpired(date: Date, seconds?: number) {
     const life = seconds ?? (this.settingsEnvInfo())?.OTPLifeTime ?? 300;
@@ -166,11 +166,11 @@ export class CommonService {
     else return false;
   }
 
-  async createToken(payload: User) {
-    const { jwtSecret: secret, privateKey } = this.settingsEnvInfo()
-    let token = await this.jwtService.signAsync({ ...payload, dateTime: new Date() }, { secret, privateKey })
-    return { accessToken: token, refreshToken: token }
-  }
+  // async createToken(payload: User) {
+  //   const { jwtSecret: secret, privateKey } = this.settingsEnvInfo()
+  //   let token = await this.jwtService.signAsync({ ...payload, dateTime: new Date() }, { secret, privateKey })
+  //   return { accessToken: token, refreshToken: token }
+  // }
 
   async checkToken(token: string) {
     try {
@@ -181,7 +181,7 @@ export class CommonService {
       let tokenAccessTime = new Date(tokenTime.getTime() + 1000 * accessTokenLife);
       if (tokenAccessTime < currentDateTime) return false
 
-      const checkUserExists = await this.prisma.user.findUnique({
+      const checkUserExists = await this.prisma.platformUser.findUnique({
         where: {
           id: verified.id
         }

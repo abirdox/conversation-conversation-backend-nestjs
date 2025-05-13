@@ -17,8 +17,14 @@ import genericConfiguration from './configuration/generic.configuration';
 import config from './configuration/config';
 import { JwtModule } from '@nestjs/jwt';
 import { ORG_NAME_EN } from "./configuration/consts"
-import { MessageModule } from './message/message.module';
 import { UserConnectionModule } from './user-connection/user-connection.module';
+import { PlatformUserModule } from './platform-user/platform-user.module';
+import { ConnectionModule } from './connection/connection.module';
+import { GroupModule } from './group/group.module';
+import { GroupMemberModule } from './group-member/group-member.module';
+import { MessageModule } from './message/message.module';
+import { CallModule } from './call/call.module';
+import { MediaFileModule } from './media-file/media-file.module';
 
 @Module({
   imports: [
@@ -72,8 +78,14 @@ import { UserConnectionModule } from './user-connection/user-connection.module';
     UserModule,
     CommonModule,
     AuthModule,
-    MessageModule,
     UserConnectionModule,
+    PlatformUserModule,
+    ConnectionModule,
+    GroupModule,
+    GroupMemberModule,
+    MessageModule,
+    CallModule,
+    MediaFileModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, ConfigService],
