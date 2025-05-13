@@ -1,0 +1,102 @@
+// schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PlatformUser {
+  id                  String        @id @default(uuid())
+  displayName         String?
+  profilePicture      String?
+  bio                 String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  sentMessages        Message[]     @relation("SentMessages")
+  receivedMessages    Message[]     @relation("ReceivedMessages")
+  createdGroups       Group[]       @relation("GroupCreator")
+  callsInitiated      Call[]        @relation("Caller")
+  callsReceived       Call[]        @relation("Receiver")
+  groupMembers        GroupMember[]
+  uploadedMedia       MediaFile[]
+  // New connection relations
+  sentConnections     Connection[]  @relation("Requester")
+  receivedConnections Connection[]  @relation("Addressee")
+}
+
+model Connection {
+  id          String       @id @default(uuid())
+  requester   PlatformUser @relation("Requester", fields: [requesterId], references: [id])
+  requesterId String
+  addressee   PlatformUser @relation("Addressee", fields: [addresseeId], references: [id])
+  addresseeId String
+  type        String       @default("friend") // friend, block, mute, follow, etc.
+  status      String       @default("pending") // pending, accepted, rejected, blocked
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([requesterId, addresseeId, type])
+}
+
+model Group {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  createdBy   PlatformUser  @relation("GroupCreator", fields: [createdById], references: [id])
+  createdById String
+  createdAt   DateTime      @default(now())
+  members     GroupMember[]
+  messages    Message[]
+}
+
+model GroupMember {
+  id       String       @id @default(uuid())
+  group    Group        @relation(fields: [groupId], references: [id])
+  groupId  String
+  user     PlatformUser @relation(fields: [userId], references: [id])
+  userId   String
+  role     String       @default("member") // member, admin
+  joinedAt DateTime     @default(now())
+
+  @@unique([groupId, userId])
+}
+
+model Message {
+  id          String        @id @default(uuid())
+  sender      PlatformUser  @relation("SentMessages", fields: [senderId], references: [id])
+  senderId    String
+  receiver    PlatformUser? @relation("ReceivedMessages", fields: [receiverId], references: [id], map: "Message_receiverId_fkey")
+  receiverId  String? // Can be userId or groupId (handled at logic level)
+  isGroup     Boolean       @default(false)
+  content     String?
+  messageType String        @default("text") // text, image, video, audio, call
+  mediaUrl    String?
+  createdAt   DateTime      @default(now())
+  group       Group?        @relation(fields: [receiverId], references: [id], map: "Message_groupId_fkey")
+}
+
+model Call {
+  id         String       @id @default(uuid())
+  caller     PlatformUser @relation("Caller", fields: [callerId], references: [id])
+  callerId   String
+  receiver   PlatformUser @relation("Receiver", fields: [receiverId], references: [id])
+  receiverId String
+  callType   String // audio, video
+  status     String // missed, accepted, rejected, ended
+  startedAt  DateTime?
+  endedAt    DateTime?
+}
+
+model MediaFile {
+  id           String       @id @default(uuid())
+  uploadedBy   PlatformUser @relation(fields: [uploadedById], references: [id])
+  uploadedById String
+  fileUrl      String
+  mediaType    String // image, video, audio
+  uploadedAt   DateTime     @default(now())
+}
