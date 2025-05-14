@@ -15,6 +15,8 @@ model PlatformUser {
   displayName         String?
   profilePicture      String?
   bio                 String?
+  isDeleted           Boolean       @default(false)
+  deletedAt           DateTime?
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
   sentMessages        Message[]     @relation("SentMessages")
@@ -29,16 +31,32 @@ model PlatformUser {
   receivedConnections Connection[]  @relation("Addressee")
 }
 
+enum ConnectionStatus {
+  pending
+  accepted
+  rejected
+  blocked
+}
+
+enum ConnectionType {
+  friend
+  block
+  mute
+  follow
+}
+
 model Connection {
-  id          String       @id @default(uuid())
-  requester   PlatformUser @relation("Requester", fields: [requesterId], references: [id])
+  id          String           @id @default(uuid())
+  requester   PlatformUser     @relation("Requester", fields: [requesterId], references: [id])
   requesterId String
-  addressee   PlatformUser @relation("Addressee", fields: [addresseeId], references: [id])
+  addressee   PlatformUser     @relation("Addressee", fields: [addresseeId], references: [id])
   addresseeId String
-  type        String       @default("friend") // friend, block, mute, follow, etc.
-  status      String       @default("pending") // pending, accepted, rejected, blocked
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  type        ConnectionType   @default(friend) // friend, block, mute, follow, etc.
+  status      ConnectionStatus @default(pending) // pending, accepted, rejected, blocked
+  isDeleted   Boolean          @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 
   @@unique([requesterId, addresseeId, type])
 }
@@ -49,21 +67,40 @@ model Group {
   description String?
   createdBy   PlatformUser  @relation("GroupCreator", fields: [createdById], references: [id])
   createdById String
+  isDeleted   Boolean       @default(false)
+  deletedAt   DateTime?
   createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
   members     GroupMember[]
   messages    Message[]
 }
 
+enum GroupMemberRoleType {
+  member
+  admin
+}
+
 model GroupMember {
-  id       String       @id @default(uuid())
-  group    Group        @relation(fields: [groupId], references: [id])
-  groupId  String
-  user     PlatformUser @relation(fields: [userId], references: [id])
-  userId   String
-  role     String       @default("member") // member, admin
-  joinedAt DateTime     @default(now())
+  id        String              @id @default(uuid())
+  group     Group               @relation(fields: [groupId], references: [id])
+  groupId   String
+  user      PlatformUser        @relation(fields: [userId], references: [id])
+  userId    String
+  role      GroupMemberRoleType @default(member) // member, admin
+  isDeleted Boolean             @default(false)
+  deletedAt DateTime?
+  joinedAt  DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
 
   @@unique([groupId, userId])
+}
+
+enum MessageType {
+  text
+  image
+  video
+  audio
+  call
 }
 
 model Message {
@@ -74,9 +111,12 @@ model Message {
   receiverId  String? // Can be userId or groupId (handled at logic level)
   isGroup     Boolean       @default(false)
   content     String?
-  messageType String        @default("text") // text, image, video, audio, call
+  messageType MessageType   @default(text) // text, image, video, audio, call
   mediaUrl    String?
+  isDeleted   Boolean       @default(false)
+  deletedAt   DateTime?
   createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
   group       Group?        @relation(fields: [receiverId], references: [id], map: "Message_groupId_fkey")
 }
 
@@ -90,13 +130,24 @@ model Call {
   status     String // missed, accepted, rejected, ended
   startedAt  DateTime?
   endedAt    DateTime?
+  isDeleted  Boolean      @default(false)
+  deletedAt  DateTime?
+}
+
+enum MediaFileType {
+  image
+  video
+  audio
 }
 
 model MediaFile {
-  id           String       @id @default(uuid())
-  uploadedBy   PlatformUser @relation(fields: [uploadedById], references: [id])
+  id           String        @id @default(uuid())
+  uploadedBy   PlatformUser  @relation(fields: [uploadedById], references: [id])
   uploadedById String
   fileUrl      String
-  mediaType    String // image, video, audio
-  uploadedAt   DateTime     @default(now())
+  mediaType    MediaFileType // image, video, audio
+  isDeleted    Boolean       @default(false)
+  deletedAt    DateTime?
+  uploadedAt   DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 }

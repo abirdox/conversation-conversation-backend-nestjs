@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UserModule } from './user/user.module';
 
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
@@ -17,7 +16,6 @@ import genericConfiguration from './configuration/generic.configuration';
 import config from './configuration/config';
 import { JwtModule } from '@nestjs/jwt';
 import { ORG_NAME_EN } from "./configuration/consts"
-import { UserConnectionModule } from './user-connection/user-connection.module';
 import { PlatformUserModule } from './platform-user/platform-user.module';
 import { ConnectionModule } from './connection/connection.module';
 import { GroupModule } from './group/group.module';
@@ -75,10 +73,8 @@ import { MediaFileModule } from './media-file/media-file.module';
       })
     }),
 
-    UserModule,
     CommonModule,
     AuthModule,
-    UserConnectionModule,
     PlatformUserModule,
     ConnectionModule,
     GroupModule,

@@ -1,0 +1,258 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Auth {
+  accessToken: String!
+  refreshToken: String!
+}
+
+type Call {
+  callType: String!
+  caller: PlatformUser!
+  deletedAt: DateTime
+  endedAt: DateTime
+  id: ID!
+  isDeleted: Boolean!
+  receiver: PlatformUser!
+  startedAt: DateTime
+  status: String!
+}
+
+type Connection {
+  addressee: PlatformUser!
+  createdAt: DateTime!
+  deletedAt: DateTime
+  id: ID!
+  isDeleted: Boolean!
+  requester: PlatformUser!
+  status: ConnectionStatus!
+  type: ConnectionType!
+  updatedAt: DateTime!
+}
+
+enum ConnectionStatus {
+  accepted
+  blocked
+  pending
+  rejected
+}
+
+enum ConnectionType {
+  block
+  follow
+  friend
+  mute
+}
+
+input CreateCallInput {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+input CreateConnectionInput {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+input CreateGroupInput {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+input CreateGroupMemberInput {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+input CreateMediaFileInput {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+input CreateMessageInput {
+  """Example field (placeholder)"""
+  exampleField: Int!
+}
+
+input CreatePlatformUserByIdInput {
+  bio: String
+  displayName: String!
+
+  """Platform User ID"""
+  id: ID!
+  profilePicture: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Group {
+  createdAt: DateTime!
+  createdBy: PlatformUser!
+  deletedAt: DateTime
+  description: String
+  id: ID!
+  isDeleted: Boolean!
+  members: [GroupMember!]!
+  messages: [Message!]!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type GroupMember {
+  deletedAt: DateTime
+  group: Group!
+  id: ID!
+  isDeleted: Boolean!
+  joinedAt: DateTime!
+  role: GroupMemberRoleType!
+  updatedAt: DateTime!
+  user: PlatformUser!
+}
+
+enum GroupMemberRoleType {
+  admin
+  member
+}
+
+type MediaFile {
+  deletedAt: DateTime
+  fileUrl: String!
+  id: ID!
+  isDeleted: Boolean!
+  mediaType: MediaFileType!
+  updatedAt: DateTime!
+  uploadedAt: DateTime!
+  uploadedBy: PlatformUser!
+}
+
+enum MediaFileType {
+  audio
+  image
+  video
+}
+
+type Message {
+  content: String
+  createdAt: DateTime!
+  deletedAt: DateTime
+  group: Group
+  id: ID!
+  isDeleted: Boolean!
+  isGroup: Boolean!
+  mediaUrl: String
+  messageType: MessageType!
+  receiver: PlatformUser
+  sender: PlatformUser!
+  updatedAt: DateTime!
+}
+
+enum MessageType {
+  audio
+  call
+  image
+  text
+  video
+}
+
+type Mutation {
+  createCall(createCallInput: CreateCallInput!): Call!
+  createConnection(createConnectionInput: CreateConnectionInput!): Connection!
+  createGroup(createGroupInput: CreateGroupInput!): Group!
+  createGroupMember(createGroupMemberInput: CreateGroupMemberInput!): GroupMember!
+  createMediaFile(createMediaFileInput: CreateMediaFileInput!): MediaFile!
+  createMessage(createMessageInput: CreateMessageInput!): Message!
+  createPlatformUserById(createPlatformUserByIdInput: CreatePlatformUserByIdInput!): PlatformUserResponse!
+  removeCall(id: Int!): Call!
+  removeConnection(id: Int!): Connection!
+  removeGroup(id: Int!): Group!
+  removeGroupMember(id: Int!): GroupMember!
+  removeMediaFile(id: Int!): MediaFile!
+  removeMessage(id: Int!): Message!
+  updateCall(updateCallInput: UpdateCallInput!): Call!
+  updateConnection(updateConnectionInput: UpdateConnectionInput!): Connection!
+  updateGroup(updateGroupInput: UpdateGroupInput!): Group!
+  updateGroupMember(updateGroupMemberInput: UpdateGroupMemberInput!): GroupMember!
+  updateMediaFile(updateMediaFileInput: UpdateMediaFileInput!): MediaFile!
+  updateMessage(updateMessageInput: UpdateMessageInput!): Message!
+}
+
+type PlatformUser {
+  bio: String
+  callsInitiated: [Call!]
+  callsReceived: [Call!]
+  createdAt: DateTime!
+  createdGroups: [Group!]
+  deletedAt: DateTime
+  displayName: String
+  groupMembers: [GroupMember!]
+  id: ID!
+  isDeleted: Boolean!
+  profilePicture: String
+  receivedConnections: [Connection!]
+  receivedMessages: [Message!]
+  sentConnections: [Connection!]
+  sentMessages: [Message!]
+  updatedAt: DateTime!
+  uploadedMedia: [MediaFile!]
+}
+
+type PlatformUserResponse {
+  data: PlatformUser
+  response: ResponseEntity!
+}
+
+type Query {
+  call(id: Int!): Call!
+  connection(id: Int!): Connection!
+  findPlatformUserById(id: ID!): PlatformUserResponse!
+  group(id: Int!): Group!
+  groupMember(id: Int!): GroupMember!
+  mediaFile(id: Int!): MediaFile!
+  message(id: Int!): Message!
+}
+
+type ResponseEntity {
+  isOk: Boolean!
+  message: String!
+  messageBn: String
+}
+
+input UpdateCallInput {
+  """Example field (placeholder)"""
+  exampleField: Int
+  id: Int!
+}
+
+input UpdateConnectionInput {
+  """Example field (placeholder)"""
+  exampleField: Int
+  id: Int!
+}
+
+input UpdateGroupInput {
+  """Example field (placeholder)"""
+  exampleField: Int
+  id: Int!
+}
+
+input UpdateGroupMemberInput {
+  """Example field (placeholder)"""
+  exampleField: Int
+  id: Int!
+}
+
+input UpdateMediaFileInput {
+  """Example field (placeholder)"""
+  exampleField: Int
+  id: Int!
+}
+
+input UpdateMessageInput {
+  """Example field (placeholder)"""
+  exampleField: Int
+  id: Int!
+}

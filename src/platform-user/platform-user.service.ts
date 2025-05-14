@@ -1,19 +1,50 @@
 import { Injectable } from '@nestjs/common';
-import { CreatePlatformUserInput } from './dto/create-platform-user.input';
+import { CreatePlatformUserByIdInput } from './dto/create-platform-user.input';
 import { UpdatePlatformUserInput } from './dto/update-platform-user.input';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { PlatformUserResponse } from './entities/platform-user.entity';
 
 @Injectable()
 export class PlatformUserService {
-  create(createPlatformUserInput: CreatePlatformUserInput) {
-    return 'This action adds a new platformUser';
+
+  constructor(
+    private prisma: PrismaService,
+  ) { }
+
+  async create(createPlatformUserByIdInput: CreatePlatformUserByIdInput): Promise<PlatformUserResponse> {
+    try {
+      let platformUser = await this.prisma.platformUser.findUnique({
+        where: {
+          id: createPlatformUserByIdInput.id
+        }
+      });
+      if (platformUser) return { data: platformUser, response: { isOk: true, message: 'User already exists!' } };
+      platformUser = await this.prisma.platformUser.create({
+        data: createPlatformUserByIdInput
+      });
+      if (platformUser) return { data: platformUser, response: { isOk: true, message: 'Created successfully!' } };
+      return { response: { isOk: false, message: 'Failed to create!' } };
+    } catch (error) {
+      return { response: { isOk: false, message: 'Something went wrong' } };
+    }
   }
 
   findAll() {
     return `This action returns all platformUser`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} platformUser`;
+  async findOne(id: string): Promise<PlatformUserResponse> {
+    try {
+      const platformUser = await this.prisma.platformUser.findUnique({
+        where: {
+          id
+        }
+      });
+      if (platformUser) return { data: platformUser, response: { isOk: true, message: 'fetched successfully' } };
+      return { response: { isOk: true, message: 'No platform user found!' } };
+    } catch (error) {
+      return { response: { isOk: false, message: 'Something went wrong' } };
+    }
   }
 
   update(id: number, updatePlatformUserInput: UpdatePlatformUserInput) {

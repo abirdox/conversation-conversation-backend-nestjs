@@ -1,8 +1,8 @@
 import { CreatePlatformUserInput } from './create-platform-user.input';
-import { InputType, Field, Int, PartialType } from '@nestjs/graphql';
+import { InputType, Field, PartialType, ID } from '@nestjs/graphql';
 
 @InputType()
 export class UpdatePlatformUserInput extends PartialType(CreatePlatformUserInput) {
-  @Field(() => Int)
-  id: number;
+  @Field(() => ID, { description: 'Platform User ID' })
+  id: string;
 }

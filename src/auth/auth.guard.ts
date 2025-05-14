@@ -18,6 +18,7 @@ export class AuthGuard implements CanActivate {
                 authorization = request.headers['authorization'];
             }
         }
+        console.log(authorization)
         const verified = await this.commonService.checkToken(authorization.split(" ")[1])
         headers.userInfo = verified
         return verified

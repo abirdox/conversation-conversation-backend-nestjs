@@ -1,35 +1,39 @@
-import { Resolver, Query, Mutation, Args, Int } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, Int, ID } from '@nestjs/graphql';
 import { PlatformUserService } from './platform-user.service';
-import { PlatformUser } from './entities/platform-user.entity';
-import { CreatePlatformUserInput } from './dto/create-platform-user.input';
+import { PlatformUser, PlatformUserResponse } from './entities/platform-user.entity';
+import { CreatePlatformUserByIdInput } from './dto/create-platform-user.input';
 import { UpdatePlatformUserInput } from './dto/update-platform-user.input';
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from 'src/auth/auth.guard';
 
+@UseGuards(AuthGuard)
 @Resolver(() => PlatformUser)
 export class PlatformUserResolver {
+
   constructor(private readonly platformUserService: PlatformUserService) {}
 
-  @Mutation(() => PlatformUser)
-  createPlatformUser(@Args('createPlatformUserInput') createPlatformUserInput: CreatePlatformUserInput) {
-    return this.platformUserService.create(createPlatformUserInput);
+  @Mutation(() => PlatformUserResponse,  { name: 'createPlatformUserById' })
+  async createPlatformUserById(@Args('createPlatformUserByIdInput') createPlatformUserByIdInput: CreatePlatformUserByIdInput): Promise<PlatformUserResponse> {
+    return this.platformUserService.create(createPlatformUserByIdInput);
   }
 
-  @Query(() => [PlatformUser], { name: 'platformUser' })
-  findAll() {
-    return this.platformUserService.findAll();
+  // @Query(() => [PlatformUser], { name: 'platformUser' })
+  // findAll() {
+  //   return this.platformUserService.findAll();
+  // }
+
+  @Query(() => PlatformUserResponse, { name: 'findPlatformUserById' })
+  async findById(@Args('id', { type: () => ID }) id: string): Promise<PlatformUserResponse> {
+    return await this.platformUserService.findOne(id);
   }
 
-  @Query(() => PlatformUser, { name: 'platformUser' })
-  findOne(@Args('id', { type: () => Int }) id: number) {
-    return this.platformUserService.findOne(id);
-  }
+  // @Mutation(() => PlatformUser)
+  // updatePlatformUser(@Args('updatePlatformUserInput') updatePlatformUserInput: UpdatePlatformUserInput) {
+  //   return this.platformUserService.update(updatePlatformUserInput.id, updatePlatformUserInput);
+  // }
 
-  @Mutation(() => PlatformUser)
-  updatePlatformUser(@Args('updatePlatformUserInput') updatePlatformUserInput: UpdatePlatformUserInput) {
-    return this.platformUserService.update(updatePlatformUserInput.id, updatePlatformUserInput);
-  }
-
-  @Mutation(() => PlatformUser)
-  removePlatformUser(@Args('id', { type: () => Int }) id: number) {
-    return this.platformUserService.remove(id);
-  }
+  // @Mutation(() => PlatformUser)
+  // removePlatformUser(@Args('id', { type: () => Int }) id: number) {
+  //   return this.platformUserService.remove(id);
+  // }
 }

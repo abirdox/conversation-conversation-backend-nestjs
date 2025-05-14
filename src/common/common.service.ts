@@ -177,16 +177,16 @@ export class CommonService {
       const currentDateTime = new Date();
       const { jwtSecret: secret, privateKey, accessTokenLife, refreshTokenLife } = this.settingsEnvInfo();
       let verified = await this.jwtService.verifyAsync(token, { secret });
-      const tokenTime = new Date(verified.dateTime);
-      let tokenAccessTime = new Date(tokenTime.getTime() + 1000 * accessTokenLife);
-      if (tokenAccessTime < currentDateTime) return false
+      // const tokenTime = new Date(verified.dateTime);
+      // let tokenAccessTime = new Date(tokenTime.getTime() + 1000 * accessTokenLife);
+      // if (tokenAccessTime < currentDateTime) return false
 
-      const checkUserExists = await this.prisma.platformUser.findUnique({
-        where: {
-          id: verified.id
-        }
-      })
-      if (!checkUserExists) return false
+      // const checkUserExists = await this.prisma.platformUser.findUnique({
+      //   where: {
+      //     id: verified.id
+      //   }
+      // })
+      // if (!checkUserExists) return false
       return verified;
     } catch (error) {
       return false
