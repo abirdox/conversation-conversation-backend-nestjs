@@ -22,10 +22,10 @@ export class PlatformUserResolver {
     return await this.platformUserService.findOne(id);
   }
 
-  @Query(() => PlatformUsersResponse, { name: 'findPlatformUserByDisplayName' })
-  async findByDisplayName(@Context() context: GraphQLExecutionContext, @Args('displayName', { type: () => String }) displayName: string): Promise<PlatformUsersResponse> {
+  @Query(() => PlatformUsersResponse, { name: 'findNewPlatformUserByDisplayName' })
+  async findNewPlatformUserByDisplayName(@Context() context: GraphQLExecutionContext, @Args('displayName', { type: () => String }) displayName: string): Promise<PlatformUsersResponse> {
     const userInfo = (context as any).req.headers.userInfo
-    return await this.platformUserService.findByDisplayName(displayName, userInfo.id);
+    return await this.platformUserService.findNewPlatformUserByDisplayName(displayName, userInfo.id);
   }
 
   @Mutation(() => PlatformUserResponse, { name: 'updatePlatformUser' })
