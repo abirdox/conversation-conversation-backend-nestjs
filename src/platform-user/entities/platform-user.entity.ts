@@ -60,6 +60,7 @@ export class PlatformUser {
 
   @Field(() => [Connection], { nullable: true })
   receivedConnections?: Connection[];
+
 }
 
 @ObjectType()

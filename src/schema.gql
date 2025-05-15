@@ -178,7 +178,7 @@ type Mutation {
   updateGroupMember(updateGroupMemberInput: UpdateGroupMemberInput!): GroupMember!
   updateMediaFile(updateMediaFileInput: UpdateMediaFileInput!): MediaFile!
   updateMessage(updateMessageInput: UpdateMessageInput!): Message!
-  updatePlatformUserInput(updatePlatformUserInput: UpdatePlatformUserInput!): PlatformUserResponse!
+  updatePlatformUser(updatePlatformUserInput: UpdatePlatformUserInput!): PlatformUserResponse!
 }
 
 type PlatformUser {
@@ -265,6 +265,7 @@ input UpdateMessageInput {
 }
 
 input UpdatePlatformUserInput {
-  """Platform User ID"""
-  id: ID!
+  bio: String
+  displayName: String
+  profilePicture: String
 }

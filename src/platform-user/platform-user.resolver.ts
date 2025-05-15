@@ -1,4 +1,4 @@
-import { Resolver, Query, Mutation, Args, Int, ID } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, Int, ID, Context, GraphQLExecutionContext } from '@nestjs/graphql';
 import { PlatformUserService } from './platform-user.service';
 import { PlatformUser, PlatformUserResponse, PlatformUsersResponse } from './entities/platform-user.entity';
 import { CreatePlatformUserByIdInput } from './dto/create-platform-user.input';
@@ -17,33 +17,21 @@ export class PlatformUserResolver {
     return await this.platformUserService.create(createPlatformUserByIdInput);
   }
 
-  // @Query(() => [PlatformUser], { name: 'platformUser' })
-  // findAll() {
-  //   return this.platformUserService.findAll();
-  // }
-
   @Query(() => PlatformUserResponse, { name: 'findPlatformUserById' })
   async findById(@Args('id', { type: () => ID }) id: string): Promise<PlatformUserResponse> {
     return await this.platformUserService.findOne(id);
   }
 
   @Query(() => PlatformUsersResponse, { name: 'findPlatformUserByDisplayName' })
-  async findByDisplayName(@Args('displayName', { type: () => String }) displayName: string): Promise<PlatformUsersResponse> {
-    return await this.platformUserService.findByDisplayName(displayName);
+  async findByDisplayName(@Context() context: GraphQLExecutionContext, @Args('displayName', { type: () => String }) displayName: string): Promise<PlatformUsersResponse> {
+    const userInfo = (context as any).req.headers.userInfo
+    return await this.platformUserService.findByDisplayName(displayName, userInfo.id);
   }
 
-  // @Mutation(() => PlatformUser)
-  // updatePlatformUser(@Args('updatePlatformUserInput') updatePlatformUserInput: UpdatePlatformUserInput) {
-  //   return this.platformUserService.update(updatePlatformUserInput.id, updatePlatformUserInput);
-  // }
-
-  @Mutation(() => PlatformUserResponse, { name: 'updatePlatformUserInput' })
-  async updatePlatformUserById(@Args('updatePlatformUserInput') updatePlatformUserInput: UpdatePlatformUserInput): Promise<PlatformUserResponse> {
-    return await this.platformUserService.update(updatePlatformUserInput);
+  @Mutation(() => PlatformUserResponse, { name: 'updatePlatformUser' })
+  async updatePlatformUser(@Context() context: GraphQLExecutionContext, @Args('updatePlatformUserInput') updatePlatformUserInput: UpdatePlatformUserInput): Promise<PlatformUserResponse> {
+    const userInfo = (context as any).req.headers.userInfo
+    return await this.platformUserService.update(userInfo.id, updatePlatformUserInput);
   }
 
-  // @Mutation(() => PlatformUser)
-  // removePlatformUser(@Args('id', { type: () => Int }) id: number) {
-  //   return this.platformUserService.remove(id);
-  // }
 }

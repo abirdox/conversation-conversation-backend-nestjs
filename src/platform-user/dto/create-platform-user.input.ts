@@ -1,12 +1,6 @@
 import { InputType, Field, ID } from '@nestjs/graphql';
 
 @InputType()
-export class CreatePlatformUserInput {
-  @Field(() => ID, { description: 'Platform User ID' })
-  id: string;
-}
-
-@InputType()
 export class CreatePlatformUserByIdInput {
   @Field(() => ID, { description: 'Platform User ID' })
   id: string;

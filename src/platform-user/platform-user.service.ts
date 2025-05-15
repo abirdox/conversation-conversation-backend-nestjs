@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { CreatePlatformUserByIdInput } from './dto/create-platform-user.input';
-import { UpdatePlatformUserByIdInput, UpdatePlatformUserInput } from './dto/update-platform-user.input';
+import { UpdatePlatformUserInput } from './dto/update-platform-user.input';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { PlatformUserResponse, PlatformUsersResponse } from './entities/platform-user.entity';
 
@@ -29,16 +29,25 @@ export class PlatformUserService {
     }
   }
 
-  async findByDisplayName(displayName: string): Promise<PlatformUsersResponse> {
+  async findByDisplayName(displayName: string, user_id: string): Promise<PlatformUsersResponse> {
     try {
+
       const platformUsers = await this.prisma.platformUser.findMany({
         where: {
           displayName: {
             contains: displayName,
             mode: 'insensitive',
+          },
+          id: {
+            not: user_id
           }
-        }
+        },
+        take: 20,
+        orderBy: {
+          createdAt: 'desc'
+        },
       });
+
       if (platformUsers) return { data: platformUsers, response: { isOk: true, message: 'Fetched successfully' } };
       return { response: { isOk: true, message: 'No platform user found!' } };
     } catch (error) {
@@ -60,17 +69,19 @@ export class PlatformUserService {
     }
   }
 
-  async update(updatePlatformUserByIdInput: UpdatePlatformUserByIdInput): Promise<PlatformUserResponse> {
+  async update(id: string, updatePlatformUserByIdInput: UpdatePlatformUserInput): Promise<PlatformUserResponse> {
     try {
-      const { id, ...inputWithoutId } = updatePlatformUserByIdInput;
+      console.log(id)
       let platformUser = await this.prisma.platformUser.findUnique({
         where: {
           id
         }
       });
+      console.log(platformUser)
+      
       if (!platformUser) return { response: { isOk: true, message: 'User not found!' } };
       platformUser = await this.prisma.platformUser.update({
-        data: inputWithoutId,
+        data: updatePlatformUserByIdInput,
         where: {
           id
         }
