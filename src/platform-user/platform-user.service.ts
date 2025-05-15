@@ -71,13 +71,11 @@ export class PlatformUserService {
 
   async update(id: string, updatePlatformUserByIdInput: UpdatePlatformUserInput): Promise<PlatformUserResponse> {
     try {
-      console.log(id)
       let platformUser = await this.prisma.platformUser.findUnique({
         where: {
           id
         }
       });
-      console.log(platformUser)
       
       if (!platformUser) return { response: { isOk: true, message: 'User not found!' } };
       platformUser = await this.prisma.platformUser.update({
