@@ -178,6 +178,7 @@ type Mutation {
   updateGroupMember(updateGroupMemberInput: UpdateGroupMemberInput!): GroupMember!
   updateMediaFile(updateMediaFileInput: UpdateMediaFileInput!): MediaFile!
   updateMessage(updateMessageInput: UpdateMessageInput!): Message!
+  updatePlatformUserInput(updatePlatformUserInput: UpdatePlatformUserInput!): PlatformUserResponse!
 }
 
 type PlatformUser {
@@ -205,9 +206,15 @@ type PlatformUserResponse {
   response: ResponseEntity!
 }
 
+type PlatformUsersResponse {
+  data: [PlatformUser!]
+  response: ResponseEntity!
+}
+
 type Query {
   call(id: Int!): Call!
   connection(id: Int!): Connection!
+  findPlatformUserByDisplayName(displayName: String!): PlatformUsersResponse!
   findPlatformUserById(id: ID!): PlatformUserResponse!
   group(id: Int!): Group!
   groupMember(id: Int!): GroupMember!
@@ -255,4 +262,9 @@ input UpdateMessageInput {
   """Example field (placeholder)"""
   exampleField: Int
   id: Int!
+}
+
+input UpdatePlatformUserInput {
+  """Platform User ID"""
+  id: ID!
 }

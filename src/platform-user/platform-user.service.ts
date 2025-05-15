@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { CreatePlatformUserByIdInput } from './dto/create-platform-user.input';
-import { UpdatePlatformUserInput } from './dto/update-platform-user.input';
+import { UpdatePlatformUserByIdInput, UpdatePlatformUserInput } from './dto/update-platform-user.input';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { PlatformUserResponse } from './entities/platform-user.entity';
+import { PlatformUserResponse, PlatformUsersResponse } from './entities/platform-user.entity';
 
 @Injectable()
 export class PlatformUserService {
@@ -29,8 +29,21 @@ export class PlatformUserService {
     }
   }
 
-  findAll() {
-    return `This action returns all platformUser`;
+  async findByDisplayName(displayName: string): Promise<PlatformUsersResponse> {
+    try {
+      const platformUsers = await this.prisma.platformUser.findMany({
+        where: {
+          displayName: {
+            contains: displayName,
+            mode: 'insensitive',
+          }
+        }
+      });
+      if (platformUsers) return { data: platformUsers, response: { isOk: true, message: 'Fetched successfully' } };
+      return { response: { isOk: true, message: 'No platform user found!' } };
+    } catch (error) {
+      return { response: { isOk: false, message: 'Something went wrong' } };
+    }
   }
 
   async findOne(id: string): Promise<PlatformUserResponse> {
@@ -47,8 +60,26 @@ export class PlatformUserService {
     }
   }
 
-  update(id: number, updatePlatformUserInput: UpdatePlatformUserInput) {
-    return `This action updates a #${id} platformUser`;
+  async update(updatePlatformUserByIdInput: UpdatePlatformUserByIdInput): Promise<PlatformUserResponse> {
+    try {
+      const { id, ...inputWithoutId } = updatePlatformUserByIdInput;
+      let platformUser = await this.prisma.platformUser.findUnique({
+        where: {
+          id
+        }
+      });
+      if (!platformUser) return { response: { isOk: true, message: 'User not found!' } };
+      platformUser = await this.prisma.platformUser.update({
+        data: inputWithoutId,
+        where: {
+          id
+        }
+      });
+      if (platformUser) return { data: platformUser, response: { isOk: true, message: 'Updated successfully!' } };
+      return { response: { isOk: false, message: 'Failed to update!' } };
+    } catch (error) {
+      return { response: { isOk: false, message: 'Something went wrong' } };
+    }
   }
 
   remove(id: number) {

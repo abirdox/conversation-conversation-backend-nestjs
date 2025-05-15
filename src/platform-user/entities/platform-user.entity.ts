@@ -71,3 +71,13 @@ export class PlatformUserResponse {
   @Field(() => ResponseEntity, { nullable: false })
   response: ResponseEntity
 }
+
+@ObjectType()
+export class PlatformUsersResponse {
+
+  @Field(() => [PlatformUser], { nullable: true })
+  data?: PlatformUser[]
+
+  @Field(() => ResponseEntity, { nullable: false })
+  response: ResponseEntity
+}
