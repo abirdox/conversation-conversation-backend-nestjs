@@ -1,11 +1,51 @@
 import { Injectable } from '@nestjs/common';
 import { CreateConnectionInput } from './dto/create-connection.input';
 import { UpdateConnectionInput } from './dto/update-connection.input';
+import { Connection, ConnectionResponse } from './entities/connection.entity';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class ConnectionService {
-  create(createConnectionInput: CreateConnectionInput) {
-    return 'This action adds a new connection';
+
+  constructor(
+    private prisma: PrismaService,
+  ) { }
+
+  async create(createConnectionInput: CreateConnectionInput): Promise<ConnectionResponse> {
+    try {
+      const { requesterId, addresseeId, type, status } = createConnectionInput;
+      let platformUserConnection = await this.prisma.connection.findFirst({
+        where: {
+          OR: [
+            {
+              requesterId: requesterId,
+              addresseeId: addresseeId,
+            },
+            {
+              requesterId: addresseeId,
+              addresseeId: requesterId,
+            }
+          ]
+        }
+      });
+      if (platformUserConnection) return { data: platformUserConnection as Connection, response: { isOk: true, message: 'Connection already exists!' } };
+
+      platformUserConnection = await this.prisma.connection.create({
+        data: {
+          requesterId,
+          addresseeId,
+          type,
+          status
+        },
+        include: {
+          requester: true,
+          addressee: true
+        }
+      });
+      return { data: platformUserConnection as Connection, response: { isOk: true, message: 'Connection requested successfully!' } };
+    } catch (error) {
+      return { response: { isOk: false, message: 'Something went wrong' } };
+    }
   }
 
   findAll() {

@@ -31,6 +31,11 @@ type Connection {
   updatedAt: DateTime!
 }
 
+type ConnectionResponse {
+  data: Connection
+  response: ResponseEntity!
+}
+
 enum ConnectionStatus {
   accepted
   blocked
@@ -51,8 +56,10 @@ input CreateCallInput {
 }
 
 input CreateConnectionInput {
-  """Example field (placeholder)"""
-  exampleField: Int!
+  addresseeId: String!
+  requesterId: String!
+  status: ConnectionStatus
+  type: ConnectionType
 }
 
 input CreateGroupInput {
@@ -160,7 +167,7 @@ enum MessageType {
 
 type Mutation {
   createCall(createCallInput: CreateCallInput!): Call!
-  createConnection(createConnectionInput: CreateConnectionInput!): Connection!
+  createConnection(createConnectionInput: CreateConnectionInput!): ConnectionResponse!
   createGroup(createGroupInput: CreateGroupInput!): Group!
   createGroupMember(createGroupMemberInput: CreateGroupMemberInput!): GroupMember!
   createMediaFile(createMediaFileInput: CreateMediaFileInput!): MediaFile!
@@ -214,7 +221,7 @@ type PlatformUsersResponse {
 type Query {
   call(id: Int!): Call!
   connection(id: Int!): Connection!
-  findPlatformUserByDisplayName(displayName: String!): PlatformUsersResponse!
+  findNewPlatformUserByDisplayName(displayName: String!): PlatformUsersResponse!
   findPlatformUserById(id: ID!): PlatformUserResponse!
   group(id: Int!): Group!
   groupMember(id: Int!): GroupMember!
@@ -235,9 +242,11 @@ input UpdateCallInput {
 }
 
 input UpdateConnectionInput {
-  """Example field (placeholder)"""
-  exampleField: Int
+  addresseeId: String
   id: Int!
+  requesterId: String
+  status: ConnectionStatus
+  type: ConnectionType
 }
 
 input UpdateGroupInput {

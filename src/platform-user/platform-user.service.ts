@@ -31,7 +31,6 @@ export class PlatformUserService {
 
   async findNewPlatformUserByDisplayName(displayName: string, user_id: string): Promise<PlatformUsersResponse> {
     try {
-
       const platformUsers = await this.prisma.platformUser.findMany({
         where: {
           displayName: {
@@ -39,24 +38,33 @@ export class PlatformUserService {
             mode: 'insensitive',
           },
           id: {
-            not: user_id
+            not: user_id,
           },
-          receivedConnections: {
-            none: {
-              id: user_id
-            }
-          },
-          sentConnections: {
-            none: {
-              id: user_id
-            }
-          }
+          AND: [
+            {
+              receivedConnections: {
+                none: {
+                  requesterId: user_id,
+                  isDeleted: false,
+                },
+              },
+            },
+            {
+              sentConnections: {
+                none: {
+                  addresseeId: user_id,
+                  isDeleted: false,
+                },
+              },
+            },
+          ],
         },
         take: 30,
         orderBy: {
-          createdAt: 'desc'
+          createdAt: 'desc',
         },
       });
+
 
       if (platformUsers) return { data: platformUsers, response: { isOk: true, message: 'Fetched successfully' } };
       return { response: { isOk: true, message: 'No platform user found!' } };

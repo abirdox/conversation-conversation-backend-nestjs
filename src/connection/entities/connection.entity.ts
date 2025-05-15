@@ -1,4 +1,5 @@
 import { ObjectType, Field, Int, ID, GraphQLISODateTime, registerEnumType } from '@nestjs/graphql';
+import { $Enums } from '@prisma/client';
 import { ResponseEntity } from 'src/common/entities/common.entity';
 import { PlatformUser } from 'src/platform-user/entities/platform-user.entity';
 
@@ -25,22 +26,22 @@ export class Connection {
   id: string;
 
   @Field(() => PlatformUser)
-  requester: PlatformUser;
+  requester?: PlatformUser;
 
   @Field(() => PlatformUser)
-  addressee: PlatformUser;
+  addressee?: PlatformUser;
 
-  @Field(() => ConnectionType)
+  @Field(() => ConnectionType, { defaultValue: ConnectionType.friend })
   type: ConnectionType;
 
-  @Field(() => ConnectionStatus)
+  @Field(() => ConnectionStatus, { defaultValue: ConnectionStatus.pending })
   status: ConnectionStatus;
 
   @Field()
   isDeleted: boolean;
 
   @Field(() => GraphQLISODateTime, { nullable: true })
-  deletedAt?: Date;
+  deletedAt?: Date | null;
 
   @Field(() => GraphQLISODateTime)
   createdAt: Date;
@@ -54,6 +55,16 @@ export class ConnectionResponse {
 
   @Field(() => Connection, { nullable: true })
   data?: Connection
+
+  @Field(() => ResponseEntity, { nullable: false })
+  response: ResponseEntity
+}
+
+@ObjectType()
+export class ConnectionsResponse {
+
+  @Field(() => [Connection], { nullable: true })
+  data?: Connection[]
 
   @Field(() => ResponseEntity, { nullable: false })
   response: ResponseEntity

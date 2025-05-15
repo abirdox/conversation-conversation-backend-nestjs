@@ -1,17 +1,18 @@
 import { Resolver, Query, Mutation, Args, Int } from '@nestjs/graphql';
 import { ConnectionService } from './connection.service';
-import { Connection } from './entities/connection.entity';
+import { Connection, ConnectionResponse } from './entities/connection.entity';
 import { CreateConnectionInput } from './dto/create-connection.input';
 import { UpdateConnectionInput } from './dto/update-connection.input';
 
 @Resolver(() => Connection)
 export class ConnectionResolver {
-  constructor(private readonly connectionService: ConnectionService) {}
+  constructor(private readonly connectionService: ConnectionService) { }
 
-  @Mutation(() => Connection)
-  createConnection(@Args('createConnectionInput') createConnectionInput: CreateConnectionInput) {
-    return this.connectionService.create(createConnectionInput);
+  @Mutation(() => ConnectionResponse)
+  async createConnection(@Args('createConnectionInput') createConnectionInput: CreateConnectionInput): Promise<ConnectionResponse> {
+    return await this.connectionService.create(createConnectionInput);
   }
+
 
   @Query(() => [Connection], { name: 'connection' })
   findAll() {
