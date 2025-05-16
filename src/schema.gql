@@ -220,6 +220,7 @@ type PlatformUsersResponse {
 type Query {
   call(id: Int!): Call!
   connection(id: Int!): Connection!
+  findConnectionsByStatusAndConnectionType(searchConnectionInput: SearchConnectionInput!): PlatformUsersResponse!
   findNewPlatformUserByDisplayName(displayName: String!): PlatformUsersResponse!
   findPlatformUserById(id: ID!): PlatformUserResponse!
   group(id: Int!): Group!
@@ -232,6 +233,12 @@ type ResponseEntity {
   isOk: Boolean!
   message: String!
   messageBn: String
+}
+
+input SearchConnectionInput {
+  direction: String!
+  status: ConnectionStatus
+  type: ConnectionType
 }
 
 input UpdateCallInput {
