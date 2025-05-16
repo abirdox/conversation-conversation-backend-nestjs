@@ -13,7 +13,7 @@ export class ConnectionService {
 
   async create(createConnectionInput: CreateConnectionInput): Promise<ConnectionResponse> {
     try {
-      const { requesterId, addresseeId, type, status } = createConnectionInput;
+      const { requesterId, addresseeId, type } = createConnectionInput;
       let platformUserConnection = await this.prisma.connection.findFirst({
         where: {
           OR: [
@@ -35,7 +35,7 @@ export class ConnectionService {
           requesterId,
           addresseeId,
           type,
-          status
+          status: 'pending'
         },
         include: {
           requester: true,

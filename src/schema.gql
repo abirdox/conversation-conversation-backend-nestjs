@@ -58,7 +58,6 @@ input CreateCallInput {
 input CreateConnectionInput {
   addresseeId: String!
   requesterId: String!
-  status: ConnectionStatus
   type: ConnectionType
 }
 
@@ -245,7 +244,6 @@ input UpdateConnectionInput {
   addresseeId: String
   id: Int!
   requesterId: String
-  status: ConnectionStatus
   type: ConnectionType
 }
 

@@ -12,6 +12,6 @@ export class CreateConnectionInput {
   @Field(() => ConnectionType, { nullable: true })
   type?: ConnectionType;
 
-  @Field(() => ConnectionStatus, { nullable: true })
-  status?: ConnectionStatus;
+  // @Field(() => ConnectionStatus, { nullable: true })
+  // status?: ConnectionStatus;
 }
