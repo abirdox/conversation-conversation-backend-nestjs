@@ -19,6 +19,10 @@ type Call {
   status: String!
 }
 
+input CancelConnectionRequestInput {
+  addresseeId: String!
+}
+
 type Connection {
   addressee: PlatformUser!
   createdAt: DateTime!
@@ -165,6 +169,7 @@ enum MessageType {
 }
 
 type Mutation {
+  cancelConnectionRequest(cancelConnectionRequestInput: CancelConnectionRequestInput!): ResponseEntity!
   createCall(createCallInput: CreateCallInput!): Call!
   createConnection(createConnectionInput: CreateConnectionInput!): ConnectionResponse!
   createGroup(createGroupInput: CreateGroupInput!): Group!
@@ -179,7 +184,8 @@ type Mutation {
   removeMediaFile(id: Int!): MediaFile!
   removeMessage(id: Int!): Message!
   updateCall(updateCallInput: UpdateCallInput!): Call!
-  updateConnection(updateConnectionInput: UpdateConnectionInput!): Connection!
+  updateConnection(updateConnectionInput: UpdateConnectionInput!): ConnectionResponse!
+  updateConnectionRequest(updateConnectionRequestInput: UpdateConnectionRequestInput!): ResponseEntity!
   updateGroup(updateGroupInput: UpdateGroupInput!): Group!
   updateGroupMember(updateGroupMemberInput: UpdateGroupMemberInput!): GroupMember!
   updateMediaFile(updateMediaFileInput: UpdateMediaFileInput!): MediaFile!
@@ -248,10 +254,14 @@ input UpdateCallInput {
 }
 
 input UpdateConnectionInput {
-  addresseeId: String
-  id: Int!
-  requesterId: String
-  type: ConnectionType
+  requesterId: String!
+  status: ConnectionStatus!
+  type: ConnectionType!
+}
+
+input UpdateConnectionRequestInput {
+  requesterId: String!
+  status: ConnectionStatus!
 }
 
 input UpdateGroupInput {
