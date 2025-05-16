@@ -1,6 +1,6 @@
 import { Resolver, Query, Mutation, Args, Int, Context, GraphQLExecutionContext } from '@nestjs/graphql';
 import { ConnectionService } from './connection.service';
-import { Connection, ConnectionResponse } from './entities/connection.entity';
+import { Connection, ConnectionResponse, ConnectionsInfoResponse } from './entities/connection.entity';
 import { CreateConnectionInput } from './dto/create-connection.input';
 import { UpdateConnectionRequestInput, CancelConnectionRequestInput, UpdateConnectionInput } from './dto/update-connection.input';
 import { SearchConnectionInput } from './dto/connection.input';
@@ -31,8 +31,8 @@ export class ConnectionResolver {
     return await this.connectionService.updateConnection(updateConnectionInput, userInfo?.id);
   }
 
-  @Query(() => PlatformUsersResponse, { name: 'findAllConnections' })
-  async findAllConnections(@Context() context: GraphQLExecutionContext): Promise<PlatformUsersResponse> {
+  @Query(() => ConnectionsInfoResponse, { name: 'findAllConnections' })
+  async findAllConnections(@Context() context: GraphQLExecutionContext): Promise<ConnectionsInfoResponse> {
     const userInfo = (context as any).req.headers.userInfo
     return await this.connectionService.findAllConnections(userInfo?.id);
   }

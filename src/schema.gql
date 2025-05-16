@@ -23,6 +23,13 @@ input CancelConnectionRequestInput {
   addresseeId: String!
 }
 
+type ConnectedUser {
+  bio: String
+  displayName: String
+  id: ID!
+  profilePicture: String
+}
+
 type Connection {
   addressee: PlatformUser!
   createdAt: DateTime!
@@ -33,6 +40,13 @@ type Connection {
   status: ConnectionStatus!
   type: ConnectionType!
   updatedAt: DateTime!
+}
+
+type ConnectionInfo {
+  connectedUser: ConnectedUser!
+  connectionId: ID!
+  connectionStatus: String!
+  connectionType: String!
 }
 
 type ConnectionResponse {
@@ -52,6 +66,11 @@ enum ConnectionType {
   follow
   friend
   mute
+}
+
+type ConnectionsInfoResponse {
+  data: [ConnectionInfo!]
+  response: ResponseEntity!
 }
 
 input CreateCallInput {
@@ -226,7 +245,7 @@ type PlatformUsersResponse {
 type Query {
   call(id: Int!): Call!
   connection(id: Int!): Connection!
-  findAllConnections: PlatformUsersResponse!
+  findAllConnections: ConnectionsInfoResponse!
   findConnectionsByStatusAndConnectionType(searchConnectionInput: SearchConnectionInput!): PlatformUsersResponse!
   findNewPlatformUserByDisplayName(displayName: String!): PlatformUsersResponse!
   findPlatformUserById(id: ID!): PlatformUserResponse!

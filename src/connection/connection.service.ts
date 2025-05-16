@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CreateConnectionInput } from './dto/create-connection.input';
 import { UpdateConnectionRequestInput, CancelConnectionRequestInput, UpdateConnectionInput } from './dto/update-connection.input';
-import { Connection, ConnectionResponse } from './entities/connection.entity';
+import { Connection, ConnectionInfo, ConnectionResponse, ConnectionsInfoResponse } from './entities/connection.entity';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { SearchConnectionInput } from './dto/connection.input';
 import { PlatformUsersResponse } from 'src/platform-user/entities/platform-user.entity';
@@ -196,28 +196,57 @@ export class ConnectionService {
     }
   }
 
-  async findAllConnections(user_id: string): Promise<PlatformUsersResponse> {
+  async findAllConnections(user_id: string): Promise<ConnectionsInfoResponse> {
     try {
-      let myConnectionsPlatformUser = await this.prisma.platformUser.findMany({
+      const connectedUsers = await this.prisma.connection.findMany({
         where: {
-          receivedConnections: {
-            some: {
-              requesterId: user_id,
-              status: "accepted",
-              isDeleted: false,
-            }
+          isDeleted: false,
+          status: 'accepted',
+          OR: [
+            { requesterId: user_id },
+            { addresseeId: user_id },
+          ],
+        },
+        select: {
+          id: true,
+          type: true,
+          status: true,
+          requester: {
+            select: {
+              id: true,
+              displayName: true,
+              profilePicture: true,
+              bio: true
+            },
           },
-          sentConnections: {
-            some: {
-              addresseeId: user_id,
-              status: "accepted",
-              isDeleted: false,
-            }
-          }
-        }
+          addressee: {
+            select: {
+              id: true,
+              displayName: true,
+              profilePicture: true,
+              bio: true
+            },
+          },
+        },
       });
-      return { data: myConnectionsPlatformUser, response: { isOk: true, message: 'Requested connections fetched successfully!' } };
 
+      const contacts = connectedUsers.map(conn => {
+        const isRequester = conn.requester.id === user_id;
+        const connectedUser = isRequester ? conn.addressee : conn.requester;
+
+        return {
+          connectionId: conn.id,
+          connectedUser: {
+            id: connectedUser.id,
+            displayName: connectedUser.displayName,
+            profilePicture: connectedUser.profilePicture,
+            bio: connectedUser.bio
+          },
+          connectionType: conn.type,
+          connectionStatus: conn.status,
+        };
+      });
+      return { data: contacts as ConnectionInfo[], response: { isOk: true, message: 'Requested connections fetched successfully!' } };
     } catch (error) {
       return { response: { isOk: false, message: 'Something went wrong' } };
     }

@@ -51,6 +51,36 @@ export class Connection {
 }
 
 @ObjectType()
+export class ConnectedUser {
+  @Field(() => ID)
+  id: string;
+
+  @Field({ nullable: true })
+  displayName?: string;
+
+  @Field({ nullable: true })
+  profilePicture?: string;
+
+  @Field({ nullable: true })
+  bio?: string;
+}
+
+@ObjectType()
+export class ConnectionInfo {
+  @Field(() => ID)
+  connectionId: string;
+
+  @Field(() => ConnectedUser)
+  connectedUser: ConnectedUser;
+
+  @Field()
+  connectionType: string; // Optionally use enum here
+
+  @Field()
+  connectionStatus: string; // Optionally use enum here
+}
+
+@ObjectType()
 export class ConnectionResponse {
 
   @Field(() => Connection, { nullable: true })
@@ -65,6 +95,17 @@ export class ConnectionsResponse {
 
   @Field(() => [Connection], { nullable: true })
   data?: Connection[]
+
+  @Field(() => ResponseEntity, { nullable: false })
+  response: ResponseEntity
+}
+
+
+@ObjectType()
+export class ConnectionsInfoResponse {
+
+  @Field(() => [ConnectionInfo], { nullable: true })
+  data?: ConnectionInfo[]
 
   @Field(() => ResponseEntity, { nullable: false })
   response: ResponseEntity
