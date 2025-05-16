@@ -153,9 +153,12 @@ export class ConnectionService {
       });
 
       if (connectionRequest) {
-        const updatedCOnnection = await this.prisma.connection.delete({
+        const updatedCOnnection = await this.prisma.connection.update({
           where: {
             id: connectionRequest.id
+          },
+          data: {
+            isDeleted: true
           }
         })
         return { isOk: true, message: 'Connection removed!' };
@@ -181,7 +184,7 @@ export class ConnectionService {
           where: {
             id: connectionRequest.id
           },
-          data:{
+          data: {
             status
           }
         })
@@ -190,6 +193,33 @@ export class ConnectionService {
       return { isOk: true, message: 'No connection found!' };
     } catch (error) {
       return { isOk: false, message: 'Something went wrong' };
+    }
+  }
+
+  async findAllConnections(user_id: string): Promise<PlatformUsersResponse> {
+    try {
+      let myConnectionsPlatformUser = await this.prisma.platformUser.findMany({
+        where: {
+          receivedConnections: {
+            some: {
+              requesterId: user_id,
+              status: "accepted",
+              isDeleted: false,
+            }
+          },
+          sentConnections: {
+            some: {
+              addresseeId: user_id,
+              status: "accepted",
+              isDeleted: false,
+            }
+          }
+        }
+      });
+      return { data: myConnectionsPlatformUser, response: { isOk: true, message: 'Requested connections fetched successfully!' } };
+
+    } catch (error) {
+      return { response: { isOk: false, message: 'Something went wrong' } };
     }
   }
 

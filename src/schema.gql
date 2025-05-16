@@ -226,6 +226,7 @@ type PlatformUsersResponse {
 type Query {
   call(id: Int!): Call!
   connection(id: Int!): Connection!
+  findAllConnections: PlatformUsersResponse!
   findConnectionsByStatusAndConnectionType(searchConnectionInput: SearchConnectionInput!): PlatformUsersResponse!
   findNewPlatformUserByDisplayName(displayName: String!): PlatformUsersResponse!
   findPlatformUserById(id: ID!): PlatformUserResponse!

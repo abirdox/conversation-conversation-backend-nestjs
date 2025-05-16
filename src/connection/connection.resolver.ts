@@ -31,6 +31,12 @@ export class ConnectionResolver {
     return await this.connectionService.updateConnection(updateConnectionInput, userInfo?.id);
   }
 
+  @Query(() => PlatformUsersResponse, { name: 'findAllConnections' })
+  async findAllConnections(@Context() context: GraphQLExecutionContext): Promise<PlatformUsersResponse> {
+    const userInfo = (context as any).req.headers.userInfo
+    return await this.connectionService.findAllConnections(userInfo?.id);
+  }
+
   @Query(() => Connection, { name: 'connection' })
   findOne(@Args('id', { type: () => Int }) id: number) {
     return this.connectionService.findOne(id);
