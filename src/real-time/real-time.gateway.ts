@@ -50,6 +50,7 @@ export class RealTimeGateway implements OnGatewayConnection, OnGatewayDisconnect
   }
 
   emitNewMessage(data: { room?: string, message: Message }) {
+    console.log("data: ", data)
     if (data.room) this.server.to(data.room).emit("new_message", data.message);
   }
 }

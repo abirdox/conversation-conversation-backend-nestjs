@@ -87,7 +87,7 @@ export class ConnectionService {
             }
           }
         });
-        console.log(platformUserMyRequest)
+        // console.log(platformUserMyRequest)
         return { data: platformUserMyRequest, response: { isOk: true, message: 'Requested connections fetched successfully!' } };
       }
       else if (direction == 'to') {

@@ -133,7 +133,7 @@ export class MessageService {
         };
       });
 
-      console.log(mapped)
+      // console.log(mapped)
 
       return {
         data: mapped as ChatListMessage[],

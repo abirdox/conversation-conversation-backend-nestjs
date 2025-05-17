@@ -21,7 +21,8 @@ export class RealTimeService {
             {
               addresseeId: userId
             }
-          ]
+          ],
+          status: 'accepted'
         }
       })
       const connectionIds = connection.map(c => c.id)
