@@ -7,6 +7,7 @@ import { Logger, UseGuards } from '@nestjs/common';
 import { WsAuthGuard } from 'src/auth/auth.guard';
 import { AuthenticatedSocket } from './interface/real-time.interface';
 import { SocketResponse } from './entities/real-time.entity';
+import { Message } from 'src/message/entities/message.entity';
 
 @WebSocketGateway({
   cors: {
@@ -48,7 +49,7 @@ export class RealTimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     return this.realTimeService.create(createRealTimeDto);
   }
 
-  emitNewMessage(data: any) {
-    this.server.emit('newMessage', data);
+  emitNewMessage(data: { room?: string, message: Message }) {
+    if (data.room) this.server.to(data.room).emit("new_message", data.message);
   }
 }

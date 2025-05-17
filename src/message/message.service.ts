@@ -48,7 +48,7 @@ export class MessageService {
         }
       });
 
-      this.realTimeGateway.emitNewMessage(message);
+      this.realTimeGateway.emitNewMessage({ room: connectionId, message: message as Message });
 
       return { data: message as Message, response: { message: 'Message sent successfully.', messageBn: 'বার্তা সফলভাবে পাঠানো হয়েছে।', isOk: true } };
     } catch (error) {
