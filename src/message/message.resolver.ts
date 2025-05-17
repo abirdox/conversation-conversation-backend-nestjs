@@ -1,16 +1,20 @@
-import { Resolver, Query, Mutation, Args, Int } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, Int, GraphQLExecutionContext, Context } from '@nestjs/graphql';
 import { MessageService } from './message.service';
-import { Message } from './entities/message.entity';
+import { Message, MessageResponse } from './entities/message.entity';
 import { CreateMessageInput } from './dto/create-message.input';
 import { UpdateMessageInput } from './dto/update-message.input';
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from 'src/auth/auth.guard';
 
+@UseGuards(AuthGuard)
 @Resolver(() => Message)
 export class MessageResolver {
-  constructor(private readonly messageService: MessageService) {}
+  constructor(private readonly messageService: MessageService) { }
 
-  @Mutation(() => Message)
-  createMessage(@Args('createMessageInput') createMessageInput: CreateMessageInput) {
-    return this.messageService.create(createMessageInput);
+  @Mutation(() => MessageResponse)
+  async createMessage(@Context() context: GraphQLExecutionContext, @Args('createMessageInput') createMessageInput: CreateMessageInput): Promise<MessageResponse> {
+    const userInfo = (context as any).req.headers.userInfo
+    return await this.messageService.createMessage(createMessageInput, userInfo?.id);
   }
 
   @Query(() => [Message], { name: 'message' })

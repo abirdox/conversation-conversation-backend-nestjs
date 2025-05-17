@@ -1,7 +1,8 @@
-import { ObjectType, Field, ID, GraphQLISODateTime, registerEnumType } from '@nestjs/graphql';
-import { ResponseEntity } from 'src/common/entities/common.entity';
-import { Group } from 'src/group/entities/group.entity';
+import { ObjectType, Field, ID, registerEnumType } from '@nestjs/graphql';
 import { PlatformUser } from 'src/platform-user/entities/platform-user.entity';
+import { Group } from 'src/group/entities/group.entity';
+import { Connection } from 'src/connection/entities/connection.entity';
+import { ResponseEntity } from 'src/common/entities/common.entity';
 
 export enum MessageType {
   text = 'text',
@@ -21,10 +22,28 @@ export class Message {
   @Field(() => PlatformUser)
   sender: PlatformUser;
 
+  @Field(() => String, { nullable: true })
+  senderId: string;
+
   @Field(() => PlatformUser, { nullable: true })
   receiver?: PlatformUser;
 
-  @Field()
+  @Field(() => String, { nullable: true })
+  receiverId?: string;
+
+  @Field(() => Group, { nullable: true })
+  group?: Group;
+
+  @Field(() => String, { nullable: true })
+  groupId?: string;
+
+  @Field(() => Connection, { nullable: true })
+  connection?: Connection;
+
+  @Field(() => String, { nullable: true })
+  connectionId?: string;
+
+  @Field(() => Boolean, {defaultValue: false})
   isGroup: boolean;
 
   @Field({ nullable: true })
@@ -36,21 +55,19 @@ export class Message {
   @Field({ nullable: true })
   mediaUrl?: string;
 
-  @Field()
+  @Field(() => Boolean)
   isDeleted: boolean;
 
-  @Field(() => GraphQLISODateTime, { nullable: true })
+  @Field({ nullable: true })
   deletedAt?: Date;
 
-  @Field(() => GraphQLISODateTime)
+  @Field()
   createdAt: Date;
 
-  @Field(() => GraphQLISODateTime)
+  @Field()
   updatedAt: Date;
-
-  @Field(() => Group, { nullable: true })
-  group?: Group;
 }
+
 
 @ObjectType()
 export class MessageResponse {

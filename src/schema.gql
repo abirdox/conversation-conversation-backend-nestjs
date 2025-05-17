@@ -100,8 +100,13 @@ input CreateMediaFileInput {
 }
 
 input CreateMessageInput {
-  """Example field (placeholder)"""
-  exampleField: Int!
+  connectionId: String
+  content: String
+  groupId: String
+  isGroup: Boolean
+  mediaUrl: String
+  messageType: MessageType! = text
+  receiverId: String
 }
 
 input CreatePlatformUserByIdInput {
@@ -165,18 +170,28 @@ enum MediaFileType {
 }
 
 type Message {
+  connection: Connection
+  connectionId: String
   content: String
   createdAt: DateTime!
   deletedAt: DateTime
   group: Group
+  groupId: String
   id: ID!
   isDeleted: Boolean!
   isGroup: Boolean!
   mediaUrl: String
   messageType: MessageType!
   receiver: PlatformUser
+  receiverId: String
   sender: PlatformUser!
+  senderId: String
   updatedAt: DateTime!
+}
+
+type MessageResponse {
+  data: Message
+  response: ResponseEntity!
 }
 
 enum MessageType {
@@ -194,7 +209,7 @@ type Mutation {
   createGroup(createGroupInput: CreateGroupInput!): Group!
   createGroupMember(createGroupMemberInput: CreateGroupMemberInput!): GroupMember!
   createMediaFile(createMediaFileInput: CreateMediaFileInput!): MediaFile!
-  createMessage(createMessageInput: CreateMessageInput!): Message!
+  createMessage(createMessageInput: CreateMessageInput!): MessageResponse!
   createPlatformUserById(createPlatformUserByIdInput: CreatePlatformUserByIdInput!): PlatformUserResponse!
   removeCall(id: Int!): Call!
   removeConnection(id: Int!): Connection!
@@ -303,9 +318,14 @@ input UpdateMediaFileInput {
 }
 
 input UpdateMessageInput {
-  """Example field (placeholder)"""
-  exampleField: Int
+  connectionId: String
+  content: String
+  groupId: String
   id: Int!
+  isGroup: Boolean
+  mediaUrl: String
+  messageType: MessageType = text
+  receiverId: String
 }
 
 input UpdatePlatformUserInput {
