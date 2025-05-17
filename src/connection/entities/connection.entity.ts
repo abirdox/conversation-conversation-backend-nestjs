@@ -1,6 +1,7 @@
 import { ObjectType, Field, Int, ID, GraphQLISODateTime, registerEnumType } from '@nestjs/graphql';
 import { $Enums } from '@prisma/client';
 import { ResponseEntity } from 'src/common/entities/common.entity';
+import { Message } from 'src/message/entities/message.entity';
 import { PlatformUser } from 'src/platform-user/entities/platform-user.entity';
 
 export enum ConnectionStatus {
@@ -30,6 +31,9 @@ export class Connection {
 
   @Field(() => PlatformUser)
   addressee?: PlatformUser;
+
+  @Field(() => [Message])
+  messages?: Message[];
 
   @Field(() => ConnectionType, { defaultValue: ConnectionType.friend })
   type: ConnectionType;

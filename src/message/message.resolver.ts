@@ -1,6 +1,6 @@
 import { Resolver, Query, Mutation, Args, Int, GraphQLExecutionContext, Context } from '@nestjs/graphql';
 import { MessageService } from './message.service';
-import { Message, MessageResponse } from './entities/message.entity';
+import { ChatListResponse, Message, MessageResponse, MessagesResponse } from './entities/message.entity';
 import { CreateMessageInput } from './dto/create-message.input';
 import { UpdateMessageInput } from './dto/update-message.input';
 import { UseGuards } from '@nestjs/common';
@@ -16,6 +16,18 @@ export class MessageResolver {
     const userInfo = (context as any).req.headers.userInfo
     return await this.messageService.createMessage(createMessageInput, userInfo?.id);
   }
+
+  @Query(() => MessagesResponse)
+  async findAllMessagesByConnectionId(@Args('connectionId') connectionId: string): Promise<MessagesResponse> {
+    return await this.messageService.findAllByConnectionId(connectionId);
+  }
+
+  @Query(() => ChatListResponse)
+  async getChatListMessages(@Context() context: GraphQLExecutionContext): Promise<ChatListResponse> {
+    const userInfo = (context as any).req.headers.userInfo;
+    return await this.messageService.getChatListMessages(userInfo?.id);
+  }
+
 
   @Query(() => [Message], { name: 'message' })
   findAll() {

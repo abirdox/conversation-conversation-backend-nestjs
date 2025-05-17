@@ -43,7 +43,7 @@ export class Message {
   @Field(() => String, { nullable: true })
   connectionId?: string;
 
-  @Field(() => Boolean, {defaultValue: false})
+  @Field(() => Boolean, { defaultValue: false })
   isGroup: boolean;
 
   @Field({ nullable: true })
@@ -77,4 +77,84 @@ export class MessageResponse {
 
   @Field(() => ResponseEntity, { nullable: false })
   response: ResponseEntity
+}
+
+@ObjectType()
+export class MessagesResponse {
+
+  @Field(() => [Message], { nullable: true })
+  data?: Message[]
+
+  @Field(() => ResponseEntity, { nullable: false })
+  response: ResponseEntity
+}
+
+
+@ObjectType()
+export class Profile {
+  @Field(() => ID)
+  id: string;
+
+  @Field()
+  displayName: string;
+
+  @Field()
+  profilePicture?: string;
+
+  @Field()
+  bio?: string;
+}
+
+@ObjectType()
+export class ChatListMessage {
+  @Field(() => ID)
+  id: string;
+
+  @Field(() => ID)
+  senderId: string;
+
+  @Field(() => ID)
+  receiverId?: string;
+
+  @Field(() => ID)
+  connectionId?: string;
+
+  @Field(() => ID, { nullable: true })
+  groupId?: string;
+
+  @Field()
+  isGroup?: boolean;
+
+  @Field()
+  content: string;
+
+  @Field()
+  messageType?: string;
+
+  @Field({ nullable: true })
+  mediaUrl?: string;
+
+  @Field()
+  isDeleted: boolean;
+
+  @Field({ nullable: true })
+  deletedAt?: Date;
+
+  @Field()
+  createdAt: Date;
+
+  @Field()
+  updatedAt: Date;
+
+  @Field(() => Profile)
+  profile: Profile;
+}
+
+@ObjectType()
+export class ChatListResponse {
+  @Field(() => [ChatListMessage], { nullable: true })
+  data?: ChatListMessage[];
+
+  @Field(() => ResponseEntity)
+  response: ResponseEntity;
 }

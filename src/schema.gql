@@ -23,6 +23,28 @@ input CancelConnectionRequestInput {
   addresseeId: String!
 }
 
+type ChatListMessage {
+  connectionId: ID!
+  content: String!
+  createdAt: DateTime!
+  deletedAt: DateTime
+  groupId: ID
+  id: ID!
+  isDeleted: Boolean!
+  isGroup: Boolean!
+  mediaUrl: String
+  messageType: String!
+  profile: Profile!
+  receiverId: ID!
+  senderId: ID!
+  updatedAt: DateTime!
+}
+
+type ChatListResponse {
+  data: [ChatListMessage!]
+  response: ResponseEntity!
+}
+
 type ConnectedUser {
   bio: String
   displayName: String
@@ -36,6 +58,7 @@ type Connection {
   deletedAt: DateTime
   id: ID!
   isDeleted: Boolean!
+  messages: [Message!]!
   requester: PlatformUser!
   status: ConnectionStatus!
   type: ConnectionType!
@@ -202,6 +225,11 @@ enum MessageType {
   video
 }
 
+type MessagesResponse {
+  data: [Message!]
+  response: ResponseEntity!
+}
+
 type Mutation {
   cancelConnectionRequest(cancelConnectionRequestInput: CancelConnectionRequestInput!): ResponseEntity!
   createCall(createCallInput: CreateCallInput!): Call!
@@ -257,13 +285,22 @@ type PlatformUsersResponse {
   response: ResponseEntity!
 }
 
+type Profile {
+  bio: String!
+  displayName: String!
+  id: ID!
+  profilePicture: String!
+}
+
 type Query {
   call(id: Int!): Call!
   connection(id: Int!): Connection!
   findAllConnections: ConnectionsInfoResponse!
+  findAllMessagesByConnectionId(connectionId: String!): MessagesResponse!
   findConnectionsByStatusAndConnectionType(searchConnectionInput: SearchConnectionInput!): PlatformUsersResponse!
   findNewPlatformUserByDisplayName(displayName: String!): PlatformUsersResponse!
   findPlatformUserById(id: ID!): PlatformUserResponse!
+  getChatListMessages: ChatListResponse!
   group(id: Int!): Group!
   groupMember(id: Int!): GroupMember!
   mediaFile(id: Int!): MediaFile!
