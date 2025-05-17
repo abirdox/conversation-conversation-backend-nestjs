@@ -4,11 +4,14 @@ import { UpdateMessageInput } from './dto/update-message.input';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ChatListMessage, ChatListResponse, Message, MessageResponse, MessagesResponse } from './entities/message.entity';
 import { Connection } from 'src/connection/entities/connection.entity';
+import { RealTimeService } from 'src/real-time/real-time.service';
+import { RealTimeGateway } from 'src/real-time/real-time.gateway';
 
 @Injectable()
 export class MessageService {
   constructor(
-    private readonly prisma: PrismaService
+    private readonly prisma: PrismaService,
+    private readonly realTimeGateway: RealTimeGateway,
   ) { }
 
   async createMessage(input: CreateMessageInput, user_id: string): Promise<MessageResponse> {
@@ -44,6 +47,8 @@ export class MessageService {
           messageType: input.messageType ?? 'text',
         }
       });
+
+      this.realTimeGateway.emitNewMessage(message);
 
       return { data: message as Message, response: { message: 'Message sent successfully.', messageBn: 'বার্তা সফলভাবে পাঠানো হয়েছে।', isOk: true } };
     } catch (error) {

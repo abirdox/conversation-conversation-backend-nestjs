@@ -23,6 +23,7 @@ import { GroupMemberModule } from './group-member/group-member.module';
 import { MessageModule } from './message/message.module';
 import { CallModule } from './call/call.module';
 import { MediaFileModule } from './media-file/media-file.module';
+import { RealTimeModule } from './real-time/real-time.module';
 
 @Module({
   imports: [
@@ -82,6 +83,7 @@ import { MediaFileModule } from './media-file/media-file.module';
     MessageModule,
     CallModule,
     MediaFileModule,
+    RealTimeModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService, ConfigService],

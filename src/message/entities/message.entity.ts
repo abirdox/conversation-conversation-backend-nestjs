@@ -68,7 +68,6 @@ export class Message {
   updatedAt: Date;
 }
 
-
 @ObjectType()
 export class MessageResponse {
 
@@ -88,8 +87,6 @@ export class MessagesResponse {
   @Field(() => ResponseEntity, { nullable: false })
   response: ResponseEntity
 }
-
-
 @ObjectType()
 export class Profile {
   @Field(() => ID)
